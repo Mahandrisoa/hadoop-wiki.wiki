@@ -1,0 +1,65 @@
+```
+version: '2'
+services:
+  zookeeper:
+    image: debezium/zookeeper:${DEBEZIUM_VERSION}
+    ports:
+     - 2181:2181
+     - 2888:2888
+     - 3888:3888
+  kafka:
+    image: debezium/kafka:${DEBEZIUM_VERSION}
+    ports:
+     - 9092:9092
+    links:
+     - zookeeper
+    environment:
+     - ZOOKEEPER_CONNECT=zookeeper:2181
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    ports:
+     - 1433:1433
+    environment:
+     - ACCEPT_EULA=Y
+     - MSSQL_PID=Standard
+     - SA_PASSWORD=Password!
+     - MSSQL_AGENT_ENABLED=true
+  connect:
+    image: debezium/connect:${DEBEZIUM_VERSION}
+    ports:
+     - 8083:8083
+    links:
+     - kafka
+     - sqlserver
+    environment:
+     - BOOTSTRAP_SERVERS=kafka:9092
+     - GROUP_ID=1
+     - CONFIG_STORAGE_TOPIC=my_connect_configs
+     - OFFSET_STORAGE_TOPIC=my_connect_offsets
+     - STATUS_STORAGE_TOPIC=my_connect_statuses
+# For testing newer connector versions, unpack the connector archive into this
+# directory and uncomment the lines below
+#    volumes:
+#     - ./debezium-connector-sqlserver:/kafka/connect/debezium-connector-sqlserver
+
+```
+
+register-sqlserver.json
+```
+{
+    "name":"compteurs-connector",
+    "config":{
+       "connector.class":"io.debezium.connector.sqlserver.SqlServerConnector",
+       "database.hostname":"sqlserver",
+       "database.port":"1433",
+       "database.user":"sa",
+       "database.password":"Password!",
+       "database.names":"Technique",
+       "topic.prefix":"fullfillment",
+       "table.include.list":"dbo.compteurs_index",
+       "schema.history.internal.kafka.bootstrap.servers":"kafka:9092",
+       "schema.history.internal.kafka.topic":"schemahistory.fullfillment",
+       "database.encrypt": "false"
+    }
+ }
+```
