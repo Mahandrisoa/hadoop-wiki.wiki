@@ -1,5 +1,6 @@
 ```
-version: '2'
+version: '3.8'
+
 services:
   zookeeper:
     image: debezium/zookeeper:${DEBEZIUM_VERSION}
@@ -7,40 +8,62 @@ services:
      - 2181:2181
      - 2888:2888
      - 3888:3888
+    networks:
+      - debezium_network
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+      - zookeeper_datalog:/var/lib/zookeeper/datalog
+
   kafka:
     image: debezium/kafka:${DEBEZIUM_VERSION}
     ports:
      - 9092:9092
-    links:
-     - zookeeper
+    networks:
+      - debezium_network
     environment:
      - ZOOKEEPER_CONNECT=zookeeper:2181
+    volumes:
+      - kafka_data:/kafka/data
+
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2019-latest
     ports:
      - 1433:1433
+    networks:
+      - debezium_network
     environment:
      - ACCEPT_EULA=Y
      - MSSQL_PID=Standard
-     - SA_PASSWORD=Password!
+     - SA_PASSWORD=Password!  # Remember to use a secure method to store this in production
      - MSSQL_AGENT_ENABLED=true
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
   connect:
     image: debezium/connect:${DEBEZIUM_VERSION}
     ports:
      - 8083:8083
-    links:
-     - kafka
-     - sqlserver
+    networks:
+      - debezium_network
     environment:
      - BOOTSTRAP_SERVERS=kafka:9092
      - GROUP_ID=1
      - CONFIG_STORAGE_TOPIC=my_connect_configs
      - OFFSET_STORAGE_TOPIC=my_connect_offsets
      - STATUS_STORAGE_TOPIC=my_connect_statuses
-# For testing newer connector versions, unpack the connector archive into this
-# directory and uncomment the lines below
-#    volumes:
-#     - ./debezium-connector-sqlserver:/kafka/connect/debezium-connector-sqlserver
+    # For testing newer connector versions, uncomment the volume below
+    # volumes:
+    #  - ./debezium-connector-sqlserver:/kafka/connect/debezium-connector-sqlserver
+
+networks:
+  debezium_network:
+    driver: bridge
+
+volumes:
+  zookeeper_data:
+  zookeeper_datalog:
+  kafka_data:
+  sqlserver_data:
 
 ```
 
