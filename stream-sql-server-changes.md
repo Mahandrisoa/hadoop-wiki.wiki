@@ -126,3 +126,7 @@ https://suchit-g.medium.com/spark-streaming-with-kafka-connect-debezium-connecto
 
 Scala sbt intellij
 https://www.youtube.com/watch?v=faCaudZNb9w
+1. Create project with scala version of your spark cluster
+2. Add spark dependency in sbt via mavenrepository apachespark and apache core
+3. Run sbt build
+4. Create your package and .scala file
