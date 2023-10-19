@@ -119,3 +119,10 @@ register-sqlserver.json
                                               │   to extract payload │
                                               │                      │
                                               └──────────────────────┘
+
+
+Spark Streaming with Kafka-Connect Debezium Connector
+https://suchit-g.medium.com/spark-streaming-with-kafka-connect-debezium-connector-ab9163808667 
+
+Scala sbt intellij
+https://www.youtube.com/watch?v=faCaudZNb9w
