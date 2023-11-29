@@ -1,0 +1,1 @@
+https://www.metricfire.com/blog/kafka-monitoring/ 
